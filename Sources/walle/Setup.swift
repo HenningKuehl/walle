@@ -15,8 +15,11 @@ func appPath() -> String? {
     return candidates.first(where: exists)
 }
 
-func enableMenuBar(_ app: String) {
+/// Starts the menu bar app now and at every login. Returns whether it's running.
+@discardableResult
+func enableMenuBar(_ app: String) -> Bool {
     let plist = expand("~/Library/LaunchAgents/ai.walle.bar.plist")
+    try? FileManager.default.createDirectory(atPath: expand("~/Library/LaunchAgents"), withIntermediateDirectories: true)
     let xml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -38,9 +41,10 @@ func enableMenuBar(_ app: String) {
         if loaded() { break }
         usleep(250_000)
     }
-    if run("/usr/bin/pgrep", ["-x", "WalleBar"], timeout: 5).isEmpty {
-        run("/bin/launchctl", ["kickstart", svc])
-    }
+    func up() -> Bool { !run("/usr/bin/pgrep", ["-x", "WalleBar"], timeout: 5).isEmpty }
+    if !up() { run("/bin/launchctl", ["kickstart", svc]); usleep(800_000) }
+    if !up() { run("/usr/bin/open", [app]); usleep(1_500_000) }   // last resort: just open it
+    return up()
 }
 
 func cmdSetup(_ a: Args) {
@@ -95,7 +99,15 @@ func cmdSetup(_ a: Args) {
     else if interactive { wantBar = choose("Menu bar + background patrol?", [("Yes", "checks every 10 min, pings you when there's something worth cleaning"), ("No", "")]) == 0 }
     else { wantBar = a.has("--menubar") }
     if wantBar {
-        if let app = appPath() { enableMenuBar(app); patrol = "menu bar" }
+        if let app = appPath() {
+            if enableMenuBar(app) {
+                patrol = "menu bar"
+                if interactive { print("  " + T.green("✓ ") + "walle is in your menu bar, top right." + T.dim(" On a crowded menu bar it can hide behind the notch.")) }
+            } else {
+                cmdInstall(Args(["install"])); patrol = "background"
+                if interactive { print("  " + T.yellow("menu bar app didn't start") + T.dim(" · patrolling in the background instead. try: open ~/Applications/walle.app")) }
+            }
+        }
         else { cmdInstall(Args(["install"])); patrol = "background" }
     }
 

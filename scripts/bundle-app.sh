@@ -34,4 +34,4 @@ cat > "$OUT/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --deep --sign - "$OUT" >/dev/null 2>&1 || true
-echo "$OUT"
+echo "$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"   # absolute: callers run elsewhere

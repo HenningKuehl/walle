@@ -79,7 +79,17 @@ rm -f "$BIN_DIR/walle"   # replace, don't overwrite: macOS caches the old signat
 cp "$PKG/walle" "$BIN_DIR/walle"
 chmod +x "$BIN_DIR/walle"
 say "walle → $BIN_DIR/walle"
-case ":$PATH:" in *":$BIN_DIR:"*) ;; *) say "add to your PATH:  export PATH=\"$BIN_DIR:\$PATH\"";; esac
+case ":$PATH:" in
+  *":$BIN_DIR:"*) ;;
+  *)
+    # Put walle on the PATH for new terminals (zsh is the macOS default).
+    LINE="export PATH=\"$BIN_DIR:\$PATH\""
+    case "${SHELL:-/bin/zsh}" in */bash) RC="$HOME/.bash_profile" ;; *) RC="$HOME/.zshrc" ;; esac
+    if ! grep -qsF "$BIN_DIR" "$RC"; then printf '\n# walle\n%s\n' "$LINE" >> "$RC"; fi
+    export PATH="$BIN_DIR:$PATH"
+    say "added $BIN_DIR to your PATH in ${RC/#$HOME/~} (open a new terminal to use walle)"
+    ;;
+esac
 
 for agent in claude codex; do
   if [[ -d "$HOME/.$agent" ]]; then

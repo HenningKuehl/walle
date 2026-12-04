@@ -1,7 +1,7 @@
 import Foundation
 import WalleCore
 
-let version = "0.1.1"
+let version = "0.1.2"
 
 // MARK: - args
 
@@ -774,6 +774,7 @@ func cmdInstall(_ a: Args) {
     </dict></plist>
     """
     try? FileManager.default.createDirectory(atPath: Directive.dir, withIntermediateDirectories: true)
+    try? FileManager.default.createDirectory(atPath: expand("~/Library/LaunchAgents"), withIntermediateDirectories: true)
     do { try xml.write(toFile: plist, atomically: true, encoding: .utf8) } catch { fail("couldn't write \(plist)") }
     run("/bin/launchctl", ["bootout", "gui/\(getuid())/\(label)"])
     run("/bin/launchctl", ["bootstrap", "gui/\(getuid())", plist])
