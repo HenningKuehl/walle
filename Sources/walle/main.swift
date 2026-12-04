@@ -1,7 +1,7 @@
 import Foundation
 import WalleCore
 
-let version = "0.1.0"
+let version = "0.1.1"
 
 // MARK: - args
 

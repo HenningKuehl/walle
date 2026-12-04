@@ -29,8 +29,18 @@ func enableMenuBar(_ app: String) {
     </dict></plist>
     """
     try? xml.write(toFile: plist, atomically: true, encoding: .utf8)
-    run("/bin/launchctl", ["bootout", "gui/\(getuid())/ai.walle.bar"])
-    run("/bin/launchctl", ["bootstrap", "gui/\(getuid())", plist])
+    let svc = "gui/\(getuid())/ai.walle.bar"
+    func loaded() -> Bool { !run("/bin/launchctl", ["print", svc], timeout: 5).isEmpty }
+    run("/bin/launchctl", ["bootout", svc])
+    // bootout finishes in the background; bootstrap fails silently until it has.
+    for _ in 0..<20 where !loaded() {
+        run("/bin/launchctl", ["bootstrap", "gui/\(getuid())", plist])
+        if loaded() { break }
+        usleep(250_000)
+    }
+    if run("/usr/bin/pgrep", ["-x", "WalleBar"], timeout: 5).isEmpty {
+        run("/bin/launchctl", ["kickstart", svc])
+    }
 }
 
 func cmdSetup(_ a: Args) {
