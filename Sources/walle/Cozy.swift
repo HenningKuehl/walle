@@ -8,7 +8,7 @@ import WalleCore
 // MARK: - file events from agent folders
 
 final class AgentWatcher {
-    struct Hit { let path: String; let bytes: Int64 }
+    struct Hit { let path: String; let bytes: Int64; let created: Bool }
     private var stream: FSEventStreamRef?
     private let q = DispatchQueue(label: "walle.cozy.fsevents")
     let onHit: ([Hit]) -> Void
@@ -32,7 +32,7 @@ final class AgentWatcher {
                       let p = arr[i] as? String else { continue }
                 var st = stat()
                 let size: Int64 = lstat(p, &st) == 0 ? Int64(st.st_size) : 0
-                hits.append(Hit(path: p, bytes: size))
+                hits.append(Hit(path: p, bytes: size, created: f & kFSEventStreamEventFlagItemCreated != 0))
             }
             if !hits.isEmpty { me.onHit(hits) }
         }
@@ -118,6 +118,7 @@ func cmdCozy(_ a: Args) {
     var pending: [(Agent, Int64)] = []
     var ticker: [String] = []
     var written: [Agent: Int64] = [:]
+    var seen: [String: Int64] = [:]     // last size of each file, so a growing log counts only what it added
     var ready = LastScan.load().filter { $0.cleared }.reduce(Int64(0)) { $0 + $1.bytes }
     var scanning = false
     var lastScanCheck = Date.distantPast
@@ -133,17 +134,25 @@ func cmdCozy(_ a: Args) {
 
     let watcher = AgentWatcher { hits in
         lock.lock(); defer { lock.unlock() }
-        for h in hits.prefix(40) where !h.path.hasPrefix(Directive.dir) {
+        var biggest: (path: String, added: Int64)? = nil
+        for h in hits.prefix(400) where !h.path.hasPrefix(Directive.dir) {
             let ag = agent(of: h.path)
-            pending.append((ag, h.bytes))
-            written[ag, default: 0] += h.bytes
+            // New bytes only: a new file counts in full; a file we've seen counts what it grew by.
+            // A file we first meet mid-edit counts nothing until it grows again (we don't know its past).
+            let before = seen[h.path]
+            let added = before.map { max(0, h.bytes - $0) } ?? (h.created ? h.bytes : 0)
+            seen[h.path] = h.bytes
+            if seen.count > 50_000 { seen.removeAll(keepingCapacity: true) }
+            pending.append((ag, added))
+            written[ag, default: 0] += added
+            if added > (biggest?.added ?? 0) { biggest = (h.path, added) }
         }
         lastHit = Date()
-        if pending.count > 200 { pending.removeFirst(pending.count - 200) }
-        if let big = hits.max(by: { $0.bytes < $1.bytes }), big.bytes > 50_000_000 {
+        if pending.count > 200 { pending.removeFirst(pending.count - 200) }   // drips only; totals above are complete
+        if let big = biggest, big.added > 50_000_000 {
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             let ag = agent(of: big.path)
-            ticker.append("\(f.string(from: Date()))  \(ag == .unknown ? "agent" : ag.label) wrote \((big.path as NSString).lastPathComponent) · \(fmtBytes(big.bytes))")
+            ticker.append("\(f.string(from: Date()))  \(ag == .unknown ? "agent" : ag.label) wrote \(fmtBytes(big.added)) to \((big.path as NSString).lastPathComponent)")
             if ticker.count > 2 { ticker.removeFirst() }
         }
     }
@@ -177,7 +186,12 @@ func cmdCozy(_ a: Args) {
         var b: UInt8 = 0
         if read(STDIN_FILENO, &b, 1) == 1 {
             switch b {
-            case 113, 81, 27: return                                     // q / esc
+            case 113, 81, 27:                                            // q / esc
+                if ProcessInfo.processInfo.environment["WALLE_DEBUG"] != nil {
+                    lock.lock(); let w = written; lock.unlock()
+                    FileHandle.standardError.write("written \(w.map { "\($0.key.rawValue)=\($0.value)" }.sorted())\n".data(using: .utf8)!)
+                }
+                return
             case 114, 82:                                                // r: review
                 watcher.stop(); tcsetattr(STDIN_FILENO, TCSANOW, &old); T.showCursor(); Screen.leave()
                 review(LastScan.load())
