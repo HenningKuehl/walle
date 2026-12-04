@@ -91,16 +91,7 @@ for i, t in enumerate(themes):
     body += f'<text x="{x + 56}" y="146" text-anchor="middle" font-family="{MONO}" font-size="13" fill="#c8c8c8">{t}</text>'
 write("themes.svg", svg(660, 170, body))
 
-# 4. Cozy poses.
-poses = [("sweeps", "sweep"), ("reads", "read"), ("scans", "scan"), ("naps", "nap")]
-body = '<rect width="620" height="170" rx="14" fill="#16161a"/>'
-for i, (label, p) in enumerate(poses):
-    x = 40 + i * 148
-    body += bot(x, 24, 8, grid=pose(p), pal=palette(eye=g(58)) if p == "nap" else palette())
-    body += f'<text x="{x + 44}" y="146" text-anchor="middle" font-family="{MONO}" font-size="13" fill="#c8c8c8">{label}</text>'
-write("cozy.svg", svg(620, 170, body))
-
-# 5. Menu bar: the one-color icon and what's ready to clean.
+# 4. Menu bar: the one-color icon and what's ready to clean.
 def menubar(bg, fg, x0=0):
     b = f'<rect x="{x0}" width="300" height="44" fill="{bg}"/>'
     b += f'<rect x="{x0 + 70}" y="6" width="120" height="32" rx="7" fill="{fg}" opacity="0.12"/>'

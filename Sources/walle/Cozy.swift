@@ -136,6 +136,7 @@ func cmdCozy(_ a: Args) {
     func say(_ s: String, _ secs: Double = 5) { bubble = s; bubbleUntil = Date().addingTimeInterval(secs) }
     say("hi. I'll keep an eye on things.")
 
+    var lastSize = (0, 0)
     while true {
         var b: UInt8 = 0
         if read(STDIN_FILENO, &b, 1) == 1 {
@@ -159,6 +160,8 @@ func cmdCozy(_ a: Args) {
         }
 
         let W = min(T.width, 110), H = min(Screen.height, 26)
+        // Terminal resized: wipe everything, or old frames linger where the new one doesn't reach.
+        if (T.width, Screen.height) != lastSize { lastSize = (T.width, Screen.height); T.write("\u{1B}[2J") }
         let floorY = H - 7
         let pileX = W - 18
         let now = Date()
@@ -325,7 +328,7 @@ func cmdCozy(_ a: Args) {
         put("r review   s scan   t theme   q leave", 2, H - 1, fg: dim)
 
         // flush
-        var out = "\u{1B}[H"
+        var out = "\u{1B}[?7l\u{1B}[H"   // no wrapping: a too-wide line must not spill
         for (yy, row) in g.enumerated() {
             var last: (Int?, Int?, Bool) = (nil, nil, false)
             out += "\u{1B}[0m"
@@ -341,6 +344,7 @@ func cmdCozy(_ a: Args) {
             }
             out += "\u{1B}[0m\u{1B}[K" + (yy < H - 1 ? "\n" : "")
         }
+        out += "\u{1B}[J\u{1B}[?7h"   // clear anything below the room
         T.write(out)
         usleep(100_000)
     }

@@ -45,16 +45,6 @@ walle note --file ~/notes/projects.md
 
 Or put a `WALLE.md` in a project folder.
 
-## Cozy mode
-
-<img src="assets/cozy.svg" width="620" alt="The robot sweeping, reading, scanning and napping">
-
-```bash
-walle cozy
-```
-
-Watch your agents' files pile up live while walle hangs out.
-
 ## Commands
 
 | | |
