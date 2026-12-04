@@ -79,8 +79,6 @@ banner = (
     + f'<text x="40" y="96" font-family="{MONO}" font-weight="700" font-size="56" fill="#f2f2f2">walle</text>'
     + f'<text x="42" y="130" font-family="{SANS}" font-size="17" fill="#b0b0b0">cleans up after your</text>'
     + f'<text x="42" y="152" font-family="{SANS}" font-size="17" fill="#b0b0b0">coding agents</text>'
-    + '<rect x="42" y="168" width="10" height="10" fill="#ffd700"/>'
-    + f'<text x="60" y="177" font-family="{MONO}" font-size="12" fill="#ffd700">asks first. always.</text>'
 )
 write("banner.svg", svg(720, 220, banner))
 
