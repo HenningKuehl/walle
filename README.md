@@ -12,6 +12,22 @@ Claude Code and Codex generate a lot of artifacts, snapshots, and more while the
 
 ---
 
+## Why
+
+Agents leave things behind as they work: undo snapshots of whole folders, half-written git packs,
+scratch clones in `/tmp`, old task worktrees, copies of copies. On a busy machine that's tens of GB
+a week, and you find out when the disk is full.
+
+You could ask your agent to clean up. walle is better at it because:
+
+- **It uses your own Claude Code or Codex.** No third-party AI or service sees your files. The only
+  thing that looks is the agent you already use, under your account.
+- **It remembers what you want.** What you keep, what you skip, and any notes you give it carry over
+  to every future cleanup. You don't explain it twice.
+- **It keeps watching.** It checks every 10 minutes, tells you when a pile builds up, and points
+  out what keeps filling the disk so you can fix it at the source.
+- **It checks before it deletes.** Nothing that's in use, recently changed, or not yet pushed.
+
 ## Install
 
 ```bash
