@@ -1,7 +1,7 @@
 import Foundation
 import WalleCore
 
-let version = "0.1.2"
+let version = "0.1.3"
 
 // MARK: - args
 
@@ -649,8 +649,9 @@ func cmdWatch(_ a: Args) {
     var st = (try? JSONDecoder().decode([String: Double].self, from: FileManager.default.contents(atPath: state) ?? Data())) ?? [:]
     let now = Date().timeIntervalSince1970
     let deep = now - (st["deep"] ?? 0) > 86400
-    // The analyst costs tokens: only on the daily deep patrol.
-    let r = Scanner.scan(deep: deep, directive: dir, review: deep || Verdicts.contextChanged(directive: dir))
+    // Rules only. Your agent runs only when you start it (walle scan / review, or asking it):
+    // a background agent run costs tokens and pokes through your folders unannounced.
+    let r = Scanner.scan(deep: deep, directive: dir, review: false)
     if deep { st["deep"] = now }
     // walle never cleans on its own: it tells you when something is worth a look.
     let ready = r.candidates.filter { $0.cleared && $0.tier != .judgment && !$0.needsForce }

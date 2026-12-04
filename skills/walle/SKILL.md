@@ -65,8 +65,8 @@ walle report --json          # what's been reclaimed, by agent and rule
    final renders", "always clear /tmp venvs"), save it with `walle note "<their rule>"`. A note
    that names a path and says keep/never/don't also protects that path outright. If they have
    a doc about their projects, link it: `walle note --file <path.md>`. Notes for one project go in
-   `WALLE.md` at that project's root. walle's engine treats all of this as outranking its rules,
-   re-reviews when it changes, and the patrol keeps following those calls. `walle note` lists it.
+   `WALLE.md` at that project's root. walle's engine treats all of this as outranking its rules on
+   every scan, and the background patrol keeps following those calls. `walle note` lists it.
 6. If space is still short, `walle top` shows where new bytes are coming from. Propose, don't delete.
 
 Tiers: `lossless` (nothing lost: APFS clones), `regenerable` (rebuilds on demand), `orphan`

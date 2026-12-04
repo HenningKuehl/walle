@@ -51,7 +51,9 @@ final class Patrol: ObservableObject {
         scanning = true
         Task.detached(priority: .utility) {
             Holding.purge(directive: dir)   // leftovers from older versions
-            let r = Scanner.scan(deep: deep, directive: dir, review: deep || Verdicts.contextChanged(directive: dir))
+            // Rules only. Your agent runs only when you start it (walle scan / review, or asking it):
+            // a background agent run costs tokens and pokes through your folders unannounced.
+            let r = Scanner.scan(deep: deep, directive: dir, review: false)
             await MainActor.run {
                 self.result = r
                 self.scanning = false

@@ -102,7 +102,10 @@ func cmdSetup(_ a: Args) {
         if let app = appPath() {
             if enableMenuBar(app) {
                 patrol = "menu bar"
-                if interactive { print("  " + T.green("✓ ") + "walle is in your menu bar, top right." + T.dim(" On a crowded menu bar it can hide behind the notch.")) }
+                if interactive {
+                    print("  " + T.green("✓ ") + "walle is in your menu bar, top right." + T.dim(" On a crowded menu bar it can hide behind the notch."))
+                    print(T.dim("    macOS will ask once if walle can see folders like Desktop and Documents, where your agents work."))
+                }
             } else {
                 cmdInstall(Args(["install"])); patrol = "background"
                 if interactive { print("  " + T.yellow("menu bar app didn't start") + T.dim(" · patrolling in the background instead. try: open ~/Applications/walle.app")) }
