@@ -1,7 +1,7 @@
 import Foundation
 import WalleCore
 
-let version = "0.1.3"
+let version = "0.1.4"
 
 // MARK: - args
 
@@ -16,7 +16,7 @@ struct Args {
         cmd = rest.first.map { $0.hasPrefix("-") ? "status" : $0 } ?? "status"
         if let f = rest.first, !f.hasPrefix("-") { rest.removeFirst() }
         var i = 0
-        let valued: Set<String> = ["--hours", "--rule", "--keep", "--older", "--limit", "--model", "--analyst", "--protect", "--file", "--unlink"]
+        let valued: Set<String> = ["--hours", "--rule", "--keep", "--older", "--limit", "--model", "--analyst", "--protect", "--file", "--unlink", "--snapshot", "--cols", "--rows", "--at", "--act", "--gb", "--theme", "--day"]
         while i < rest.count {
             let a = rest[i]
             if valued.contains(a), i + 1 < rest.count { opts[a] = rest[i + 1]; i += 2; continue }
@@ -832,7 +832,10 @@ func cmdHelp(_ a: Args) {
 
 let args = Args(Array(CommandLine.arguments.dropFirst()))
 signal(SIGINT) { _ in
-    if var t = savedTermios { tcsetattr(STDIN_FILENO, TCSANOW, &t) }
+    if var t = savedTermios {
+        tcsetattr(STDIN_FILENO, TCSANOW, &t)
+        T.write("\u{1B}[0m\u{1B}[?7h\u{1B}[?1049l")   // full-screen views: colours, wrapping, normal screen back
+    }
     T.write("\r\u{1B}[J"); T.showCursor(); print(""); exit(130)
 }
 

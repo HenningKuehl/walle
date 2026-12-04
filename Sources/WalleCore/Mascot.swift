@@ -82,6 +82,9 @@ public enum Mascot {
         return rows.map { $0.map { pal[$0] } }
     }
 
+    /// The colours of each part (L lid, V visor, E eyes, G body, Y belly lamp, a arms) for a mood and theme.
+    public static func colors(_ face: Face, theme: String) -> [Character: RGB] { palette(face, theme: theme) }
+
     /// The bare pixel grid, for monochrome uses like the menu bar icon.
     public static var grid: [String] { base }
 
