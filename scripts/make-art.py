@@ -90,12 +90,3 @@ for i, t in enumerate(themes):
     body += bot(x + 12, 24, 8, pal=palette(t))
     body += f'<text x="{x + 56}" y="146" text-anchor="middle" font-family="{MONO}" font-size="13" fill="#c8c8c8">{t}</text>'
 write("themes.svg", svg(660, 170, body))
-
-# 4. Menu bar: the one-color icon and what's ready to clean.
-def menubar(bg, fg, x0=0):
-    b = f'<rect x="{x0}" width="300" height="44" fill="{bg}"/>'
-    b += f'<rect x="{x0 + 70}" y="6" width="120" height="32" rx="7" fill="{fg}" opacity="0.12"/>'
-    b += bot(x0 + 82, 13, 2, mono=fg, skip="VY")
-    b += f'<text x="{x0 + 112}" y="28" font-family="{SANS}" font-size="15" fill="{fg}">16 GB</text>'
-    return b
-write("menubar.svg", svg(600, 44, menubar("#e8e6ee", "#1d1d1f") + menubar("#2a2a30", "#f2f2f2", 300)))

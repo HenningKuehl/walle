@@ -32,9 +32,7 @@ Or just ask your agent: *"use walle to clean up."*
 
 ## Menu bar
 
-<img src="assets/menubar.svg" width="600" alt="Menu bar icon showing 16 GB ready to clean">
-
-Shows how much can be cleaned. Checks every 10 minutes and pings you when there's a lot.
+walle sits in your menu bar showing how many GB can be cleaned. It checks every 10 minutes and pings you when there's a lot.
 
 ## Tell it what to keep
 
