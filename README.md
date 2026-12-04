@@ -31,10 +31,13 @@ You could ask your agent to clean up. walle is better at it because:
 ## Install
 
 ```bash
-git clone https://github.com/sidharthrajaram/walle && cd walle && ./install.sh
+curl -fsSL https://raw.githubusercontent.com/sidharthrajaram/walle/main/install.sh | bash
 ```
 
-Or paste into Claude Code or Codex: *Install walle from https://github.com/sidharthrajaram/walle. Follow "For agents" in its README.*
+macOS 13+, Apple silicon or Intel. Installs `walle` to `~/.local/bin` and the menu bar app to
+`~/Applications`, then asks two quick setup questions.
+
+<sub>Or paste into Claude Code or Codex: <i>Install walle from https://github.com/sidharthrajaram/walle. Follow "For agents" in its README.</i> · From source: clone, then <code>./install.sh</code> (needs Xcode command line tools).</sub>
 
 ## Use
 
@@ -76,7 +79,7 @@ Or put a `WALLE.md` in a project folder.
 <details>
 <summary><b>For agents</b></summary>
 
-1. `git clone https://github.com/sidharthrajaram/walle /tmp/walle-src && /tmp/walle-src/install.sh --no-setup`
+1. `curl -fsSL https://raw.githubusercontent.com/sidharthrajaram/walle/main/install.sh | bash -s -- --no-setup`
 2. Ask the user: may walle use Claude Code or Codex for analysis (claude / codex / off)? Any folders
    to never touch? Menu bar icon (yes / no)?
 3. `walle setup --yes --analyst <claude|codex|off> [--protect a,b] [--menubar]`
@@ -99,7 +102,7 @@ sizes, under your account. Everything walle does is logged in `~/.walle/`.
 <summary><b>Uninstall</b></summary>
 
 ```bash
-./install.sh --uninstall
+curl -fsSL https://raw.githubusercontent.com/sidharthrajaram/walle/main/install.sh | bash -s -- --uninstall
 ```
 
 </details>

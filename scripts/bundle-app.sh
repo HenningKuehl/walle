@@ -5,9 +5,12 @@ cd "$(dirname "$0")/.."
 CONFIG=${CONFIG:-release}
 OUT=${1:-.build/WalleBar.app}
 
-swift build -c "$CONFIG" --product WalleBar >/dev/null
-swift build -c "$CONFIG" --product walle >/dev/null
-BIN=$(swift build -c "$CONFIG" --show-bin-path)
+# UNIVERSAL=1 builds for Apple silicon and Intel (for releases).
+ARCH=()
+[[ "${UNIVERSAL:-}" == 1 ]] && ARCH=(--arch arm64 --arch x86_64)
+swift build -c "$CONFIG" ${ARCH[@]+"${ARCH[@]}"} --product WalleBar >/dev/null
+swift build -c "$CONFIG" ${ARCH[@]+"${ARCH[@]}"} --product walle >/dev/null
+BIN=$(swift build -c "$CONFIG" ${ARCH[@]+"${ARCH[@]}"} --show-bin-path)
 VERSION=$(grep -m1 'let version' Sources/walle/main.swift | sed 's/.*"\(.*\)".*/\1/')
 
 rm -rf "$OUT"
