@@ -1,0 +1,9 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "walle",
+  "description": "Cleans up after your coding agents: finds the disk space Claude Code and Codex leave behind, proves nothing needs it, and asks before deleting anything. No hooks, no prompt injection.",
+  "owner": { "name": "Sidharth Rajaram", "url": "https://github.com/sidharthrajaram" },
+  "plugins": [
+    { "name": "walle", "description": "Cleans up after your coding agents: finds the disk space Claude Code and Codex leave behind, proves nothing needs it, and asks before deleting anything. No hooks, no prompt injection.", "source": "./", "category": "productivity" }
+  ]
+}
